@@ -62,6 +62,19 @@ Output in `src-tauri/target/release/bundle/`, e.g.:
   `Contents/MacOS/haiq`)
 - `dmg/haiq_2.0.0_aarch64.dmg` — a draggable installer for Apple Silicon
 
+### Release
+
+From a clean `main` branch:
+
+```bash
+./release.sh         # Bump the minor version
+./release.sh 2.0.0   # Or specify a new version
+```
+
+The script pushes `main` and a version tag. Once the
+[workflow](https://github.com/flcp/haiq/actions) succeeds, review and publish
+the unsigned Apple Silicon draft on the [Releases page](https://github.com/flcp/haiq/releases).
+
 ## App icon
 
 `npm run icon` regenerates the icon set (`src-tauri/icons/*`, including the macOS
