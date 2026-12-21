@@ -30,6 +30,11 @@ if (( $# == 1 )); then
   fi
 fi
 
+if ! command -v jq >/dev/null 2>&1; then
+  echo "Install jq (brew install jq) to update the release version." >&2
+  exit 1
+fi
+
 git fetch origin main --tags
 if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
   echo "Local main is behind or has diverged from origin/main; synchronize it first." >&2
@@ -37,11 +42,6 @@ if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
 fi
 
 if [[ -z $version ]]; then
-  if ! command -v jq >/dev/null 2>&1; then
-    echo "Install jq (brew install jq) to select the version automatically." >&2
-    exit 1
-  fi
-
   # Use the newer of the configured app version and all release tags,
   # then increment the minor (middle) number and reset the patch to zero.
   configured=$(jq -r '.version' src-tauri/tauri.conf.json)
@@ -78,13 +78,22 @@ if git show-ref --verify --quiet "refs/tags/$tag"; then
   exit 1
 fi
 
-if ! read -r -p "Push $tag to origin and start the release workflow? [y/N] " release_confirmation ||
+release_config_tmp=$(mktemp)
+trap 'rm -f -- "$release_config_tmp"' EXIT
+jq --arg version "$version" '.version = $version' src-tauri/tauri.conf.json > "$release_config_tmp"
+cat "$release_config_tmp" > src-tauri/tauri.conf.json
+echo "Updated Tauri config to $version."
+
+if ! read -r -p "Commit release: $tag and push main and $tag to origin? [y/N] " release_confirmation ||
    [[ ! $release_confirmation =~ ^[yY]$ ]]; then
-  echo "Release cancelled."
+  echo "Release cancelled. Tauri config remains at $version."
   exit 0
 fi
 
 echo "Releasing $tag from main..."
+git add -- src-tauri/tauri.conf.json
+# An explicit version may already match the config; still record the release.
+git commit --allow-empty -m "release: $tag"
 git push origin main
 git tag "$tag"
 git push origin "$tag"

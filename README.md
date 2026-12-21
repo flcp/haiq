@@ -64,14 +64,15 @@ Output in `src-tauri/target/release/bundle/`, e.g.:
 
 ### Release
 
-From a clean `main` branch:
+From a clean `main` branch (requires `jq`):
 
 ```bash
 ./release.sh         # Bump the minor version
 ./release.sh 2.0.0   # Or specify a new version
 ```
 
-The script pushes `main` and a version tag. Once the
+The script updates the Tauri version, then asks for confirmation to commit
+`release: vX.Y.Z`, create the tag, and push to main. Once the
 [workflow](https://github.com/flcp/haiq/actions) succeeds, review and publish
 the unsigned Apple Silicon draft on the [Releases page](https://github.com/flcp/haiq/releases).
 
