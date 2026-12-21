@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { QUOTE_VERB } from '../../config.js'
 import BrandMark from '../../BrandMark.jsx'
 
@@ -52,12 +52,13 @@ export default function PromptBar({
 }) {
   const [value, setValue] = useState('')
   const [height, setHeight] = useState(null)
+  const inputAreaRef = useRef(null)
 
   // Custom top-right resize: drag up to grow the box, down to shrink.
   const onResizeStart = (e) => {
     e.preventDefault()
     const startY = e.clientY
-    const startH = inputRef?.current?.offsetHeight ?? MIN_H
+    const startH = inputAreaRef.current?.offsetHeight ?? MIN_H
     const onMove = (ev) => {
       const next = Math.min(MAX_H, Math.max(MIN_H, startH + (startY - ev.clientY)))
       setHeight(next)
@@ -117,7 +118,7 @@ export default function PromptBar({
       )}
       {centered && <p className="hero-sub">Write with AI. Prompt, edit, and step back through versions.</p>}
 
-      {/* The quote chip is the first line inside the prompt box. */}
+      {/* The quote shares the input area's height so selection keeps the editor steady. */}
       <div className={busy ? 'prompt-box is-busy' : 'prompt-box'}>
         <span
           className="resize-grip"
@@ -127,35 +128,39 @@ export default function PromptBar({
         >
           <GripIcon />
         </span>
-        {quote && (
-          <div className="quote-chip" title={quote}>
-            <span className="quote-label">{QUOTE_VERB.toUpperCase()}</span>
-            <span className="quote-text">“{chip}”</span>
-            <button className="quote-clear" onClick={onClearQuote} aria-label="Remove quote">
-              ✕
-            </button>
-          </div>
-        )}
-
         <div className="prompt-row">
           <div className="prompt-main">
-            <textarea
-              ref={inputRef}
-              className="prompt-input"
-              placeholder={
-                quote
-                  ? `How should the ${QUOTE_VERB.toLowerCase()}d text change? e.g. “make this clearer”`
-                  : centered
-                    ? 'Describe what you want to write…'
-                    : 'Ask for a change, or write a new instruction…'
-              }
-              value={value}
-              disabled={busy}
+            <div
+              ref={inputAreaRef}
+              className="prompt-input-area"
               style={height ? { height } : undefined}
-              onChange={(e) => setValue(e.target.value)}
-              onKeyDown={onKeyDown}
-              autoFocus
-            />
+            >
+              {quote && (
+                <div className="quote-chip" title={quote}>
+                  <span className="quote-label">{QUOTE_VERB.toUpperCase()}</span>
+                  <span className="quote-text">“{chip}”</span>
+                  <button className="quote-clear" onClick={onClearQuote} aria-label="Remove quote">
+                    ✕
+                  </button>
+                </div>
+              )}
+              <textarea
+                ref={inputRef}
+                className="prompt-input"
+                placeholder={
+                  quote
+                    ? `How should the ${QUOTE_VERB.toLowerCase()}d text change? e.g. “make this clearer”`
+                    : centered
+                      ? 'Describe what you want to write…'
+                      : 'Ask for a change, or write a new instruction…'
+                }
+                value={value}
+                disabled={busy}
+                onChange={(e) => setValue(e.target.value)}
+                onKeyDown={onKeyDown}
+                autoFocus
+              />
+            </div>
             {/* Hint sits at the bottom of the input column, only while empty. */}
             {value.length === 0 && (
               <span className="prompt-hint">Enter to send · ⌘/Ctrl+Enter for a new line</span>

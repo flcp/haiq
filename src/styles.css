@@ -214,7 +214,7 @@ body {
 
 /* ---------- prompt (prominent, roomy, slightly below the text in emphasis) ---------- */
 .promptbar { display: flex; flex-direction: column; gap: 8px; }
-/* the prompt box holds the quote chip (first line) + the textarea as one field */
+/* the prompt box holds the input area and send button as one field */
 .prompt-box {
   display: flex;
   flex-direction: column;
@@ -275,9 +275,18 @@ body {
 }
 .prompt-row { display: flex; align-items: flex-end; gap: 8px; }
 .prompt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+/* Quotes use space inside the resizable input area without growing the prompt. */
+.prompt-input-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 92px;
+  min-height: 92px;
+}
 .prompt-input {
   width: 100%;
-  min-height: 92px;
+  flex: 1;
+  min-height: 0;
   resize: none;
   background: transparent;
   color: var(--text);
@@ -288,7 +297,7 @@ body {
   line-height: 1.5;
 }
 .prompt-input:focus { outline: none; }
-.promptbar--hero .prompt-input { min-height: 80px; }
+.promptbar--hero .prompt-input-area { height: 80px; min-height: 80px; }
 .prompt-hint { font-size: 12px; color: var(--faint); padding: 0 4px; }
 .send-btn {
   background: var(--accent);
@@ -318,6 +327,7 @@ body {
   align-items: center;
   gap: 8px;
   align-self: flex-start;
+  flex-shrink: 0;
   max-width: 100%;
   padding: 4px 6px 4px 10px;
   border: 1px solid var(--tag-prompt);
@@ -525,12 +535,13 @@ body {
 @media (min-width: 1680px) {
   .history { width: 340px; }
   .workspace { padding: 20px 48px; }
-  .prompt-input { min-height: 140px; font-size: 17px; }
+  .prompt-input-area { height: 140px; min-height: 140px; }
+  .prompt-input { font-size: 17px; }
 }
 @media (min-width: 2200px) {
   .history { width: 420px; }
   .workspace { padding: 20px 80px; }
-  .prompt-input { min-height: 160px; }
+  .prompt-input-area { height: 160px; min-height: 160px; }
 }
 
 /* ---------- settings modal ---------- */
