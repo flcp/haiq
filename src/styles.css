@@ -154,11 +154,11 @@ body {
 }
 .cm-host .cm-editor,
 .cm-inline-host .cm-editor { height: 100%; }
-.cm-merge-host .cm-mergeView,
-.cm-merge-host .cm-mergeViewEditors { height: 100%; }
+/* The merge container scrolls both panes together; its editor row must grow
+   with the document so the pane wrappers do not clip long text. */
+.cm-merge-host .cm-mergeView { height: 100%; overflow: auto; }
 .cm-merge-host .cm-mergeViewEditor { flex: 1; }
 .cm-host .cm-scroller,
-.cm-merge-host .cm-scroller,
 .cm-inline-host .cm-scroller { overflow: auto; }
 
 /* the editable document gets no box — it sits directly on the background */

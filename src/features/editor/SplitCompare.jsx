@@ -57,28 +57,6 @@ export default function SplitCompare({ leftText, rightText, onChangeRight, onQuo
     })
   }, [rightText])
 
-  // Lock the two panes to scroll together.
-  useEffect(() => {
-    const a = mergeRef.current?.a?.scrollDOM
-    const b = mergeRef.current?.b?.scrollDOM
-    if (!a || !b) return
-    let lock = false
-    const mirror = (src, dst) => () => {
-      if (lock) return
-      lock = true
-      dst.scrollTop = src.scrollTop
-      dst.scrollLeft = src.scrollLeft
-      lock = false
-    }
-    const sa = mirror(a, b)
-    const sb = mirror(b, a)
-    a.addEventListener('scroll', sa)
-    b.addEventListener('scroll', sb)
-    return () => {
-      a.removeEventListener('scroll', sa)
-      b.removeEventListener('scroll', sb)
-    }
-  }, [leftText])
-
+  // The shared .cm-mergeView container scrolls both panes together.
   return <div className="cm-merge-host" ref={host} />
 }
