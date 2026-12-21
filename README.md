@@ -3,10 +3,6 @@
 Iterative AI assisted writing as a **native macOS app**. Easy version rollback and comparisons.
 Can be used with any LiteLLM proxy.
 
-## Requirements
-
-To run the app, no additional software is required.
-
 ## Install
 
 Temporary workaround for unsigned .dmg file:
